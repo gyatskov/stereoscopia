@@ -1,0 +1,97 @@
+[project]
+name = "stereoscopia"
+version = "0.1.0"
+description = "3D Reconstruction for ELP camera"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "opencv-python",
+    #"torch>=2.11.0",
+]
+
+[project.optional-dependencies]
+cuda = [
+    "torch>=2.2",
+    "cuda-bindings>=12",
+    "glfw>=2.7",
+    "PyOpenGL>=3.1",
+]
+metal = [
+    "pyobjc-core>=10.3; sys_platform == 'darwin'",
+    "pyobjc-framework-Cocoa>=10.3; sys_platform == 'darwin'",
+    "pyobjc-framework-Metal>=10.3; sys_platform == 'darwin'",
+    "pyobjc-framework-MetalKit>=10.3; sys_platform == 'darwin'",
+]
+pytorch_s2m2 = [
+    "torch>=2.2",
+    "cuda-bindings>=12; sys_platform != 'darwin'",
+    "glfw>=2.7",
+    "PyOpenGL>=3.1",
+    "s2m2 @ git+https://github.com/junhong-3dv/s2m2.git@cbb5d169981e3086be1f959db5a8a0f139adcb17",
+]
+anycalib = [
+    "torch>=2.2",
+    "anycalib @ git+https://github.com/javrtg/AnyCalib.git@v1.0.0",
+]
+presentation = [
+    "cuda-bindings>=12; sys_platform != 'darwin'",
+    "glfw>=2.7",
+    "PyOpenGL>=3.1",
+    "pyobjc-core>=10.3; sys_platform == 'darwin'",
+    "pyobjc-framework-Cocoa>=10.3; sys_platform == 'darwin'",
+    "pyobjc-framework-Metal>=10.3; sys_platform == 'darwin'",
+    "pyobjc-framework-MetalKit>=10.3; sys_platform == 'darwin'",
+]
+all = [
+    "opencv-python",
+    "torch>=2.2",
+    "cuda-bindings>=12; sys_platform != 'darwin'",
+    "glfw>=2.7",
+    "PyOpenGL>=3.1",
+    "pyobjc-core>=10.3; sys_platform == 'darwin'",
+    "pyobjc-framework-Cocoa>=10.3; sys_platform == 'darwin'",
+    "pyobjc-framework-Metal>=10.3; sys_platform == 'darwin'",
+    "pyobjc-framework-MetalKit>=10.3; sys_platform == 'darwin'",
+    "s2m2 @ git+https://github.com/junhong-3dv/s2m2.git@cbb5d169981e3086be1f959db5a8a0f139adcb17",
+]
+
+[dependency-groups]
+dev = [
+    "mypy>=2.0",
+    "pytest>=9.2.0",
+    "poethepoet>=0.32",
+    "tomli>=2; python_version < '3.11'",
+]
+
+[tool.poe.env]
+PYTHONPATH = "src"
+
+[tool.poe.tasks]
+run = "python -m stereoscopia"
+list-backends = "python -m stereoscopia --list-backends"
+test = 'python -m pytest -m "not hardware and not presentation and not performance and not middlebury"'
+test-hardware = 'python -m pytest -m "hardware and not presentation and not performance and not middlebury"'
+test-presentation = "python -m pytest -m presentation"
+test-performance = "python -m pytest -m performance"
+test-middlebury = "python -m pytest -m middlebury"
+test-all = "python -m pytest"
+typecheck = "python -m mypy"
+test-update = "python -m tests.update_groundtruth"
+bench-metal-sad = "python -m tests.test_metal_kernel_runtime"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "hardware: requires a specific GPU or native presentation environment",
+    "presentation: requires a display/window system",
+    "performance: measures timing and is not part of ordinary correctness runs",
+    "middlebury: downloads the Middlebury 2021 dataset (network); opt-in regression",
+]
+
+[tool.mypy]
+python_version = "3.10"
+mypy_path = "src"
+files = ["src", "tests"]
+ignore_missing_imports = true
+check_untyped_defs = true
+warn_unused_configs = true

@@ -1,0 +1,169 @@
+{
+  "backend": {
+    "name": "metal",
+    "opencv_gpu": {
+      "mode": "hh4",
+      "p1": 10,
+      "p2": 120
+    },
+    "pytorch_s2m2": {
+      "checkpoint": "",
+      "device": "cuda:0",
+      "mixed_precision": true
+    }
+  },
+  "pipeline": [
+    {
+      "capture": {
+        "index": 0,
+        "width": 2560,
+        "height": 720,
+        "fps": 15,
+        "fourcc": "MJPG"
+      }
+    },
+    {
+      "denoising": {
+        "enabled": true,
+        "h": 3.0,
+        "h_color": 3.0,
+        "template_window_size": 7,
+        "search_window_size": 21
+      }
+    },
+    {
+      "roi": {
+        "enabled": false,
+        "top": 0,
+        "left": 0,
+        "right": 0,
+        "bottom": 0
+      }
+    },
+    {
+      "downsample": {
+        "enabled": false,
+        "scale": 0.5
+      }
+    },
+    {
+      "median_blur": {
+        "enabled": true,
+        "ksize": 7
+      }
+    },
+    {
+      "disparity": {
+        "window": "disparity",
+        "display": "color",
+        "min_disparity": 0,
+        "num_disparities": 160,
+        "block_size": 7,
+        "uniqueness_ratio": 10,
+        "speckle_window_size": 100,
+        "speckle_range": 2,
+        "disp12_max_diff": 1
+      }
+    },
+    {
+      "denoising": {
+        "enabled": true,
+        "h": 3.0,
+        "h_color": 3.0,
+        "template_window_size": 7,
+        "search_window_size": 21
+      }
+    },
+    {
+      "upsample": {
+        "enabled": false
+      }
+    },
+    {
+      "morph_close": {
+        "enabled": true,
+        "kernel_size": 7,
+        "iterations": 5
+      }
+    },
+    {
+      "median_blur": {
+        "enabled": true,
+        "ksize": 7
+      }
+    },
+    {
+      "temporal": {
+        "enabled": true,
+        "method": "ema",
+        "alpha": 0.1,
+        "window": 5
+      }
+    },
+    {
+      "roi": {
+        "enabled": false,
+        "top": 100,
+        "left": 100,
+        "right": 100,
+        "bottom": 100
+      }
+    },
+    {
+      "depth": {
+        "window": "depth",
+        "mode": "pointcloud",
+        "display": "grayscale",
+        "max_depth": 5.0
+      }
+    },
+    {
+      "roi": {
+        "enabled": false,
+        "top": 100,
+        "left": 100,
+        "right": 100,
+        "bottom": 100
+      }
+    }
+  ],
+  "display": {
+    "width": 1920,
+    "height": 1080
+  },
+  "video": {
+    "output": null,
+    "fourcc": "mp4v",
+    "fps": 20.0,
+    "left_window": "L",
+    "right_window": "R",
+    "show_left_window": true,
+    "show_right_window": true,
+    "left_display": "rgb",
+    "right_display": "rgb",
+    "left_frame": "L.jpg",
+    "right_frame": "R.jpg"
+  },
+  "config_tree": {
+    "enabled": true,
+    "window": "config.json",
+    "width": 720,
+    "height": 900
+  },
+  "viewer_3d": {
+    "stride": 4,
+    "point_size": 2,
+    "max_depth": 5.0,
+    "camera_distance": 3.0,
+    "min_distance": 0.1,
+    "fov_deg": 60.0,
+    "rotate_speed": 0.01,
+    "zoom_step": 0.1,
+    "background": [
+      0,
+      0,
+      0
+    ],
+    "show_help": true
+  }
+}
